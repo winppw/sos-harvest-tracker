@@ -1,6 +1,21 @@
 /* Ionic core styles */
 @import "@ionic/angular/css/ionic.bundle.css";
 
+html, body, app-root, ion-app, ion-router-outlet {
+  height: 100%;
+}
+
+/* Ensure page uses full height and content accounts for header/footer */
+ion-header, ion-footer {
+  position: relative;
+  z-index: 10; /* keep above content */
+}
+
+ion-content {
+  --padding-start: 12px;
+  --padding-end: 12px;
+}
+
 :root {
   --ion-safe-area-top: 0px;
   --ion-safe-area-bottom: 0px;

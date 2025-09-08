@@ -1,4 +1,4 @@
-import { Component, Signal, computed, effect, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Signal, computed, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   IonContent,
@@ -10,6 +10,9 @@ import {
   IonBadge,
   IonCard,
   IonCardContent,
+  IonFooter,
+  IonToolbar,
+  IonHeader,
 } from '@ionic/angular/standalone';
 import { GameDateToolbarComponent } from '../../components/game-date-toolbar/game-date-toolbar.component';
 import { GridService } from '../../core/services/grid.service';
@@ -17,6 +20,7 @@ import { SeedService } from '../../core/services/seed.service';
 import { PlantingService } from '../../core/services/planting.service';
 import { GameTimeService } from '../../core/services/game-time.service';
 import type { PlotGrid } from '../../core/types';
+import { FooterNavComponent } from '../../components/footer-nav/footer-nav.component';
 
 @Component({
   standalone: true,
@@ -24,16 +28,21 @@ import type { PlotGrid } from '../../core/types';
   imports: [
     CommonModule,
     IonContent,
+    IonFooter,
+    IonToolbar,
     IonItem,
     IonLabel,
     IonSelect,
     IonSelectOption,
     IonBadge,
     GameDateToolbarComponent,
+    FooterNavComponent,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <div class="ion-page">
-      <app-game-date-toolbar />
+      <ion-header>
+        <app-game-date-toolbar />
+      </ion-header>
       <ion-content>
         <ion-item>
           <ion-label>Grid</ion-label>
@@ -59,7 +68,11 @@ import type { PlotGrid } from '../../core/types';
           </div>
         </div>
       </ion-content>
-    </div>
+      <ion-footer>
+        <ion-toolbar>
+          <app-footer-nav />
+        </ion-toolbar>
+      </ion-footer>
   `,
   styles: [
     `
@@ -78,6 +91,7 @@ import type { PlotGrid } from '../../core/types';
         flex-direction: column;
         gap: 6px;
         justify-content: space-between;
+        background: var(--ion-color-step-100, #fff);
       }
       .name {
         font-weight: 500;
@@ -104,6 +118,8 @@ export class GridsPage {
 
   grids = this.gridSvc.grids.asReadonly();
   current = () => this.gridSvc.current();
+
+  trackByIndex = (index: number) => index;
 
   gridCells(g: PlotGrid) {
     const now = this.time.gameDate();

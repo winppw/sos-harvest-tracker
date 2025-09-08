@@ -1,18 +1,19 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonLabel } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonLabel, IonFooter } from '@ionic/angular/standalone';
 import { GridService } from '../../core/services/grid.service';
 import { SeedService } from '../../core/services/seed.service';
 import { PlantingService } from '../../core/services/planting.service';
 import { GameTimeService } from '../../core/services/game-time.service';
 import { gridCapacity } from '../../core/types';
+import { FooterNavComponent } from '../../components/footer-nav/footer-nav.component';
 
 @Component({
   standalone: true,
   selector: 'app-summary',
-  imports: [CommonModule, IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonLabel],
+  imports: [CommonModule, IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonLabel, IonFooter, FooterNavComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <div class="ion-page">
       <ion-header><ion-toolbar><ion-title>Summary</ion-title></ion-toolbar></ion-header>
       <ion-content *ngIf="gridSvc.current() as g">
         <ion-list>
@@ -42,7 +43,11 @@ import { gridCapacity } from '../../core/types';
           </ion-item>
         </ion-list>
       </ion-content>
-    </div>
+      <ion-footer>
+        <ion-toolbar>
+          <app-footer-nav />
+        </ion-toolbar>
+      </ion-footer>
   `
 })
 export class SummaryPage {

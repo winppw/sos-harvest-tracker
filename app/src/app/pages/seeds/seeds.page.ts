@@ -1,15 +1,16 @@
-import { Component, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonLabel, IonInput, IonButton, IonButtons } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonLabel, IonInput, IonButton, IonButtons, IonFooter } from '@ionic/angular/standalone';
 import { SeedService } from '../../core/services/seed.service';
+import { FooterNavComponent } from '../../components/footer-nav/footer-nav.component';
 
 @Component({
   standalone: true,
   selector: 'app-seeds',
-  imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonLabel, IonInput, IonButton, IonButtons],
+  imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonLabel, IonInput, IonButton, IonButtons, IonFooter, FooterNavComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <div class="ion-page">
       <ion-header><ion-toolbar><ion-title>Seeds</ion-title></ion-toolbar></ion-header>
       <ion-content>
         <form (submit)="add($event)">
@@ -31,7 +32,11 @@ import { SeedService } from '../../core/services/seed.service';
           </ion-item>
         </ion-list>
       </ion-content>
-    </div>
+      <ion-footer>
+        <ion-toolbar>
+          <app-footer-nav />
+        </ion-toolbar>
+      </ion-footer>
   `
 })
 export class SeedsPage {
