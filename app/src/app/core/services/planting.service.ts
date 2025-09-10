@@ -72,7 +72,28 @@ export class PlantingService {
     }
     return { empty, growing, harvestable, regrowing };
   }
+
+  async removeAllForGrid(gridId: string): Promise<number> {
+    const before = this.plantings();
+    const next = before.filter(p => p.gridId !== gridId);
+    const removed = before.length - next.length;
+    if (removed > 0) {
+      this.plantings.set(next);
+      await this.persist();
+    }
+    return removed;
+  }
+
+  async pruneOutsideBounds(gridId: string, rows: number, cols: number): Promise<number> {
+    const before = this.plantings();
+    const next = before.filter(p => !(p.gridId === gridId && (p.row >= rows || p.col >= cols)));
+    const removed = before.length - next.length;
+    if (removed > 0) {
+      this.plantings.set(next);
+      await this.persist();
+    }
+    return removed;
+  }
 }
 
 function makeId(): string { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
-

@@ -1,5 +1,6 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { IonContent, IonBadge, IonFooter, IonToolbar, IonHeader, IonModal, IonList, IonItem, IonLabel, IonTitle, IonButtons, IonButton } from '@ionic/angular/standalone';
 import { GameDateToolbarComponent } from '../../components/game-date-toolbar/game-date-toolbar.component';
 import { GridService } from '../../core/services/grid.service';
@@ -14,6 +15,7 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
   selector: 'app-grids',
   imports: [
     CommonModule,
+    RouterLink,
     IonContent,
     IonFooter,
     IonToolbar,
@@ -45,6 +47,9 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
               {{ g.name }} ({{ g.rows }}×{{ g.cols }})
             </option>
           </select>
+          <div class="mt-2">
+            <ion-button size="small" [routerLink]="['/grids-manage']">Manage Grids</ion-button>
+          </div>
         </div>
         <div
           class="grid gap-2 p-3"
