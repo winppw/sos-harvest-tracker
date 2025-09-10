@@ -1,6 +1,6 @@
 {
-  "name": "app",
-  "version": "0.0.0",
+  "name": "sos-harvest-tracker",
+  "version": "0.1.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

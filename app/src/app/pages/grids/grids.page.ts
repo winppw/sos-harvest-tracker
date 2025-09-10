@@ -196,6 +196,10 @@ export class GridsPage {
     });
     if (st.kind === 'Harvestable') {
       await this.plantSvc.harvest(planting.id, now);
+      // If seed does not regrow, remove the plant after harvest
+      if (!seed.regrowDays || seed.regrowDays <= 0) {
+        await this.plantSvc.uprootAtCell(g.id, r, c);
+      }
     } else {
       await this.plantSvc.uprootAtCell(g.id, r, c);
     }

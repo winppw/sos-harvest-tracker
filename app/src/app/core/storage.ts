@@ -53,6 +53,13 @@ export class StorageService {
     }
   }
 
+  async clearAll(): Promise<void> {
+    const keys = Object.values(STORAGE_KEYS);
+    for (const key of keys) {
+      await this.remove(key);
+    }
+  }
+
   async #writeWithRetry(key: string, raw: string): Promise<void> {
     const write = async () => {
       try {
@@ -70,4 +77,3 @@ export class StorageService {
     }
   }
 }
-

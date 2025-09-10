@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonHeader, IonToolbar, IonTitle, IonItem, IonInput, IonList, IonLabel, IonButton, IonButtons, IonFooter, IonBadge } from '@ionic/angular/standalone';
 import { GridService } from '../../core/services/grid.service';
+import { StorageService } from '../../core/storage';
 import { FooterNavComponent } from '../../components/footer-nav/footer-nav.component';
 
 @Component({
@@ -16,6 +17,7 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
         <ion-toolbar class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
           <ion-title>Manage Grids</ion-title>
           <ion-buttons slot="end">
+            <ion-button color="danger" (click)="resetAll()">Reset Data</ion-button>
             <ion-button [routerLink]="['/grids']">Done</ion-button>
           </ion-buttons>
         </ion-toolbar>
@@ -75,6 +77,7 @@ export class GridsManagePage {
   name = '';
   rows: any = 6;
   cols: any = 9;
+  private storage = new StorageService();
 
   editId: string | null = null;
   edit: { name: string; rows: any; cols: any } = { name: '', rows: '', cols: '' };
@@ -127,5 +130,14 @@ export class GridsManagePage {
   async setCurrent(id: string) {
     await this.gridSvc.select(id);
   }
-}
 
+  async resetAll() {
+    const ok = confirm('Reset all saved data? This clears seeds, grids, plantings, and settings.');
+    if (!ok) return;
+    await this.storage.clearAll();
+    alert('All data cleared. The app will reload.');
+    if (typeof window !== 'undefined' && window.location) {
+      window.location.reload();
+    }
+  }
+}
