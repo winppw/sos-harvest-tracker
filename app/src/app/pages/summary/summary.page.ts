@@ -1,6 +1,6 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonLabel, IonFooter } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonList, IonItem, IonLabel, IonFooter } from '@ionic/angular/standalone';
 import { GridService } from '../../core/services/grid.service';
 import { SeedService } from '../../core/services/seed.service';
 import { PlantingService } from '../../core/services/planting.service';
@@ -11,10 +11,14 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
 @Component({
   standalone: true,
   selector: 'app-summary',
-  imports: [CommonModule, IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonLabel, IonFooter, FooterNavComponent],
+  imports: [CommonModule, IonContent, IonHeader, IonList, IonItem, IonLabel, IonFooter, FooterNavComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-      <ion-header><ion-toolbar class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"><ion-title>Summary</ion-title></ion-toolbar></ion-header>
+      <ion-header>
+        <div class="app-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+          <div class="app-toolbar__title">Summary</div>
+        </div>
+      </ion-header>
       <ion-content *ngIf="gridSvc.current() as g" class="p-3 bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
         <ion-list>
           <ion-item>
@@ -44,9 +48,9 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
         </ion-list>
       </ion-content>
       <ion-footer>
-        <ion-toolbar>
+        <div class="app-toolbar app-toolbar--footer">
           <app-footer-nav />
-        </ion-toolbar>
+        </div>
       </ion-footer>
   `
 })

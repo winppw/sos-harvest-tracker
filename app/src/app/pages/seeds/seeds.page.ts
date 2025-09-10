@@ -1,17 +1,21 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonLabel, IonInput, IonButton, IonButtons, IonFooter } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonList, IonItem, IonLabel, IonInput, IonButton, IonButtons, IonFooter } from '@ionic/angular/standalone';
 import { SeedService } from '../../core/services/seed.service';
 import { FooterNavComponent } from '../../components/footer-nav/footer-nav.component';
 
 @Component({
   standalone: true,
   selector: 'app-seeds',
-  imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonLabel, IonInput, IonButton, IonButtons, IonFooter, FooterNavComponent],
+  imports: [CommonModule, FormsModule, IonContent, IonHeader, IonList, IonItem, IonLabel, IonInput, IonButton, IonButtons, IonFooter, FooterNavComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-      <ion-header><ion-toolbar class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"><ion-title>Seeds</ion-title></ion-toolbar></ion-header>
+      <ion-header>
+        <div class="app-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+          <div class="app-toolbar__title">Seeds</div>
+        </div>
+      </ion-header>
       <ion-content class="p-3 bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
         <form class="space-y-3" (submit)="add($event)">
           <ion-item>
@@ -33,9 +37,9 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
         </ion-list>
       </ion-content>
       <ion-footer>
-        <ion-toolbar>
+        <div class="app-toolbar app-toolbar--footer">
           <app-footer-nav />
-        </ion-toolbar>
+        </div>
       </ion-footer>
   `
 })

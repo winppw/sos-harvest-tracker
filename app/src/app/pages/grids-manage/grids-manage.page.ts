@@ -2,7 +2,7 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { IonContent, IonHeader, IonToolbar, IonTitle, IonItem, IonInput, IonList, IonLabel, IonButton, IonButtons, IonFooter, IonBadge } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonItem, IonInput, IonList, IonLabel, IonButton, IonButtons, IonFooter, IonBadge } from '@ionic/angular/standalone';
 import { GridService } from '../../core/services/grid.service';
 import { StorageService } from '../../core/storage';
 import { FooterNavComponent } from '../../components/footer-nav/footer-nav.component';
@@ -10,17 +10,17 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
 @Component({
   standalone: true,
   selector: 'app-grids-manage',
-  imports: [CommonModule, FormsModule, RouterLink, IonContent, IonHeader, IonToolbar, IonTitle, IonItem, IonInput, IonList, IonLabel, IonButton, IonButtons, IonFooter, IonBadge, FooterNavComponent],
+  imports: [CommonModule, FormsModule, RouterLink, IonContent, IonHeader, IonItem, IonInput, IonList, IonLabel, IonButton, IonButtons, IonFooter, IonBadge, FooterNavComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
       <ion-header>
-        <ion-toolbar class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
-          <ion-title>Manage Grids</ion-title>
-          <ion-buttons slot="end">
+        <div class="app-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+          <div class="app-toolbar__title">Manage Grids</div>
+          <div class="app-toolbar__actions">
             <ion-button color="danger" (click)="resetAll()">Reset Data</ion-button>
             <ion-button [routerLink]="['/grids']">Done</ion-button>
-          </ion-buttons>
-        </ion-toolbar>
+          </div>
+        </div>
       </ion-header>
       <ion-content class="p-3 bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
         <form class="space-y-3" (submit)="create($event)">
@@ -66,9 +66,9 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
         </ion-list>
       </ion-content>
       <ion-footer>
-        <ion-toolbar>
+        <div class="app-toolbar app-toolbar--footer">
           <app-footer-nav />
-        </ion-toolbar>
+        </div>
       </ion-footer>
   `
 })

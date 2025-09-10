@@ -1,7 +1,23 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, signal, computed } from '@angular/core';
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  inject,
+  signal,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { IonContent, IonBadge, IonFooter, IonToolbar, IonHeader, IonModal, IonList, IonItem, IonLabel, IonTitle, IonButtons, IonButton } from '@ionic/angular/standalone';
+import {
+  IonContent,
+  IonBadge,
+  IonFooter,
+  IonHeader,
+  IonModal,
+  IonList,
+  IonItem,
+  IonLabel,
+  IonButton,
+} from '@ionic/angular/standalone';
 import { GameDateToolbarComponent } from '../../components/game-date-toolbar/game-date-toolbar.component';
 import { GridService } from '../../core/services/grid.service';
 import { SeedService } from '../../core/services/seed.service';
@@ -18,87 +34,95 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
     RouterLink,
     IonContent,
     IonFooter,
-    IonToolbar,
     IonBadge,
     IonModal,
     IonList,
     IonItem,
     IonLabel,
-    IonTitle,
-    IonButtons,
     IonButton,
     GameDateToolbarComponent,
     FooterNavComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-      <ion-header>
-        <app-game-date-toolbar />
-      </ion-header>
-      <ion-content class="bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
-        <div class="p-3">
-          <label class="block text-sm font-medium mb-1">Grid</label>
-          <select
-            class="w-full rounded-md border border-[var(--ion-color-medium)] bg-neutral-900 text-white dark:bg-neutral-900 dark:text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            [value]="current()?.id || ''"
-            (change)="selectGrid($any($event.target).value)"
-          >
-            <option *ngFor="let g of grids()" [value]="g.id">
-              {{ g.name }} ({{ g.rows }}×{{ g.cols }})
-            </option>
-          </select>
-          <div class="mt-2">
-            <ion-button size="small" [routerLink]="['/grids-manage']">Manage Grids</ion-button>
-          </div>
-        </div>
-        <div
-          class="grid gap-2 p-3"
-          *ngIf="current() as g"
-          [style.gridTemplateColumns]="'repeat(' + g.cols + ', minmax(0, 1fr))'"
+    <ion-header>
+      <app-game-date-toolbar />
+    </ion-header>
+    <ion-content
+      class="bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100"
+    >
+      <div class="p-3">
+        <label class="block text-sm font-medium mb-1">Grid</label>
+        <select
+          class="w-full rounded-md border border-[var(--ion-color-medium)] bg-neutral-900 text-white dark:bg-neutral-900 dark:text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          [value]="current()?.id || ''"
+          (change)="selectGrid($any($event.target).value)"
         >
-          <div
-            *ngFor="let cell of gridCells(g); let i = index"
-            class="border border-[var(--ion-color-medium)] rounded-lg p-2 min-h-[72px] flex flex-col gap-1.5 justify-between bg-[var(--ion-color-step-100,#fff)]"
-            (click)="onCellClick(g, i)"
+          <option *ngFor="let g of grids()" [value]="g.id">
+            {{ g.name }} ({{ g.rows }}×{{ g.cols }})
+          </option>
+        </select>
+        <div class="mt-2">
+          <ion-button size="small" [routerLink]="['/grids-manage']"
+            >Manage Grids</ion-button
           >
-            <div class="font-medium">{{ cell.name }}</div>
-            <ion-badge [color]="cell.badgeColor">{{
-              cell.badgeText
-            }}</ion-badge>
-          </div>
         </div>
+      </div>
+      <div
+        class="grid gap-2 p-3"
+        *ngIf="current() as g"
+        [style.gridTemplateColumns]="'repeat(' + g.cols + ', minmax(0, 1fr))'"
+      >
+        <div
+          *ngFor="let cell of gridCells(g); let i = index"
+          class="border border-[var(--ion-color-medium)] rounded-lg p-2 min-h-[72px] flex flex-col gap-1.5 justify-between bg-[var(--ion-color-step-100,#fff)]"
+          (click)="onCellClick(g, i)"
+        >
+          <div class="font-medium">{{ cell.name }}</div>
+          <ion-badge [color]="cell.badgeColor">{{ cell.badgeText }}</ion-badge>
+        </div>
+      </div>
 
-        <!-- Seed Select Modal -->
-        <ion-modal [isOpen]="seedModalOpen()" (didDismiss)="closeSeedModal()">
-          <ng-template>
-            <div class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 h-full flex flex-col">
-              <ion-header>
-                <ion-toolbar class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
-                  <ion-title>Select Seed</ion-title>
-                  <ion-buttons slot="end">
-                    <ion-button (click)="closeSeedModal()">Close</ion-button>
-                  </ion-buttons>
-                </ion-toolbar>
-              </ion-header>
-              <ion-content class="p-3">
-                <ion-list>
-                  <ion-item *ngFor="let s of seeds()" (click)="chooseSeed(s.id)">
-                    <ion-label>{{ s.name }} — g{{ s.growDays }}<span *ngIf="s.regrowDays">, r{{ s.regrowDays }}</span></ion-label>
-                  </ion-item>
-                  <ion-item *ngIf="!seeds().length">
-                    <ion-label>No seeds yet. Add some on the Seeds tab.</ion-label>
-                  </ion-item>
-                </ion-list>
-              </ion-content>
-            </div>
-          </ng-template>
-        </ion-modal>
-      </ion-content>
-      <ion-footer>
-        <ion-toolbar>
-          <app-footer-nav />
-        </ion-toolbar>
-      </ion-footer>
+      <!-- Seed Select Modal -->
+      <ion-modal [isOpen]="seedModalOpen()" (didDismiss)="closeSeedModal()">
+        <ng-template>
+          <div
+            class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 h-full flex flex-col"
+          >
+            <ion-header>
+              <div class="app-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+                <div class="app-toolbar__title">Select Seed</div>
+                <div class="app-toolbar__actions">
+                  <ion-button (click)="closeSeedModal()">Close</ion-button>
+                </div>
+              </div>
+            </ion-header>
+            <ion-content class="p-3">
+              <ion-list>
+                <ion-item *ngFor="let s of seeds()" (click)="chooseSeed(s.id)">
+                  <ion-label
+                    >{{ s.name }} — g{{ s.growDays
+                    }}<span *ngIf="s.regrowDays"
+                      >, r{{ s.regrowDays }}</span
+                    ></ion-label
+                  >
+                </ion-item>
+                <ion-item *ngIf="!seeds().length">
+                  <ion-label
+                    >No seeds yet. Add some on the Seeds tab.</ion-label
+                  >
+                </ion-item>
+              </ion-list>
+            </ion-content>
+          </div>
+        </ng-template>
+      </ion-modal>
+    </ion-content>
+    <ion-footer>
+      <div class="app-toolbar app-toolbar--footer">
+        <app-footer-nav />
+      </div>
+    </ion-footer>
   `,
   styles: [],
 })
@@ -180,7 +204,10 @@ export class GridsPage {
     const now = this.time.gameDate();
     const planting = this.plantSvc.getAtCell(g.id, r, c);
     if (!planting) {
-      if (!this.seedSvc.list().length) { alert('No seeds. Add one on Seeds tab.'); return; }
+      if (!this.seedSvc.list().length) {
+        alert('No seeds. Add one on Seeds tab.');
+        return;
+      }
       this.openSeedModal(g.id, r, c);
       return; // wait for selection
     }

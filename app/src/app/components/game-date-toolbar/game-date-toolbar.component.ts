@@ -1,18 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import {
-  IonToolbar,
-  IonButtons,
-  IonButton,
-  IonTitle,
-  IonIcon,
-  IonModal,
-  IonList,
-  IonItem,
-  IonLabel,
-  IonInput,
-} from '@ionic/angular/standalone';
+import { IonIcon, IonModal, IonList, IonItem, IonLabel, IonInput, IonButton } from '@ionic/angular/standalone';
 import { GameTimeService } from '../../core/services/game-time.service';
 import { SEASONS } from '../../core/date';
 
@@ -22,27 +11,20 @@ import { SEASONS } from '../../core/date';
   imports: [
     CommonModule,
     FormsModule,
-    IonToolbar,
-    IonButtons,
-    IonButton,
-    IonTitle,
     IonIcon,
     IonModal,
     IonList,
     IonItem,
     IonLabel,
     IonInput,
+    IonButton,
   ],
   template: `
-    <ion-toolbar
-      class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
-    >
-      <ion-buttons slot="start">
-        <ion-button fill="clear" (click)="prev()" aria-label="Previous day">
-          <ion-icon name="chevron-back-outline"></ion-icon>
-        </ion-button>
-      </ion-buttons>
-      <ion-title>
+    <div class="gd-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+      <button class="gd-icon-btn" (click)="prev()" aria-label="Previous day">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </button>
+      <div class="gd-title">
         <span
           class="clickable"
           (click)="openPicker()"
@@ -52,13 +34,11 @@ import { SEASONS } from '../../core/date';
           aria-label="Edit game date"
           >{{ season() }} {{ dayText() }}</span
         >
-      </ion-title>
-      <ion-buttons slot="end">
-        <ion-button fill="clear" (click)="next()" aria-label="Next day">
-          <ion-icon name="chevron-forward-outline"></ion-icon>
-        </ion-button>
-      </ion-buttons>
-    </ion-toolbar>
+      </div>
+      <button class="gd-icon-btn" (click)="next()" aria-label="Next day">
+        <ion-icon name="chevron-forward-outline"></ion-icon>
+      </button>
+    </div>
 
     <!-- Small picker modal for direct season/day selection -->
     <ion-modal [isOpen]="pickerOpen" (didDismiss)="closePicker()">
@@ -66,16 +46,12 @@ import { SEASONS } from '../../core/date';
         <div
           class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 h-full flex flex-col"
         >
-          <ion-toolbar
-            class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
-          >
-            <ion-title>Edit Game Date</ion-title>
-            <ion-buttons slot="end">
-              <ion-button color="medium" (click)="closePicker()"
-                >Close</ion-button
-              >
-            </ion-buttons>
-          </ion-toolbar>
+          <div class="gd-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+            <div class="gd-title">Edit Game Date</div>
+            <div class="gd-actions">
+              <button type="button" class="gd-text-btn" (click)="closePicker()">Close</button>
+            </div>
+          </div>
           <div class="p-4 flex-1">
             <ion-list>
               <ion-item>
@@ -114,9 +90,7 @@ import { SEASONS } from '../../core/date';
             </ion-list>
             <div class="mt-4 flex gap-2">
               <ion-button (click)="applyPicker()">Save</ion-button>
-              <ion-button color="medium" (click)="closePicker()"
-                >Cancel</ion-button
-              >
+              <ion-button color="medium" (click)="closePicker()">Cancel</ion-button>
             </div>
           </div>
         </div>
@@ -125,22 +99,39 @@ import { SEASONS } from '../../core/date';
   `,
   styles: [
     `
-      /* Ensure toolbar icon buttons are readable in both themes */
-      ion-button {
-        --padding-start: 8px;
-        --padding-end: 8px;
+      /* Native toolbar styles */
+      .gd-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 56px; /* iOS toolbar height */
+        padding: 0 8px;
+        border-bottom: 1px solid var(--ion-color-medium);
       }
-      /* Set both the button CSS var and computed color so icons inherit */
-      ion-button {
-        --color: #111827;
+      .gd-title {
+        flex: 1;
+        text-align: center;
+        font-weight: 600;
+      }
+      .gd-actions { display: flex; align-items: center; gap: 4px; }
+      .gd-icon-btn {
+        appearance: none;
+        background: transparent;
+        border: 0;
+        padding: 8px;
+        border-radius: 8px;
         color: #111827;
       }
-      ion-button ion-icon {
+      .gd-icon-btn ion-icon { color: inherit; }
+      :host-context(.dark) .gd-icon-btn { color: #f5f5f5; }
+      .gd-text-btn {
+        appearance: none;
+        background: transparent;
+        border: 0;
+        padding: 6px 8px;
+        border-radius: 8px;
         color: inherit;
-      }
-      :host-context(.dark) ion-button {
-        --color: #f5f5f5;
-        color: #f5f5f5;
+        font-weight: 500;
       }
       /* Make title parts clickable and accessible */
       ion-title {
