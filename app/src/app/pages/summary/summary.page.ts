@@ -14,8 +14,8 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
   imports: [CommonModule, IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonLabel, IonFooter, FooterNavComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-      <ion-header><ion-toolbar><ion-title>Summary</ion-title></ion-toolbar></ion-header>
-      <ion-content *ngIf="gridSvc.current() as g">
+      <ion-header><ion-toolbar class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"><ion-title>Summary</ion-title></ion-toolbar></ion-header>
+      <ion-content *ngIf="gridSvc.current() as g" class="p-3 bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
         <ion-list>
           <ion-item>
             <ion-label>Grid</ion-label>

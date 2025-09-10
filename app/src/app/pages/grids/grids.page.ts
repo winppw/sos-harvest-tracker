@@ -1,19 +1,6 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, Signal, computed, effect, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  IonContent,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonSelect,
-  IonSelectOption,
-  IonBadge,
-  IonCard,
-  IonCardContent,
-  IonFooter,
-  IonToolbar,
-  IonHeader,
-} from '@ionic/angular/standalone';
+import { IonContent, IonBadge, IonFooter, IonToolbar, IonHeader, IonModal, IonList, IonItem, IonLabel, IonTitle, IonButtons, IonButton } from '@ionic/angular/standalone';
 import { GameDateToolbarComponent } from '../../components/game-date-toolbar/game-date-toolbar.component';
 import { GridService } from '../../core/services/grid.service';
 import { SeedService } from '../../core/services/seed.service';
@@ -30,11 +17,14 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
     IonContent,
     IonFooter,
     IonToolbar,
+    IonBadge,
+    IonModal,
+    IonList,
     IonItem,
     IonLabel,
-    IonSelect,
-    IonSelectOption,
-    IonBadge,
+    IonTitle,
+    IonButtons,
+    IonButton,
     GameDateToolbarComponent,
     FooterNavComponent,
   ],
@@ -43,30 +33,61 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
       <ion-header>
         <app-game-date-toolbar />
       </ion-header>
-      <ion-content>
-        <ion-item>
-          <ion-label>Grid</ion-label>
-          <ion-select
-            [value]="current()?.id"
-            (ionChange)="selectGrid($event.detail.value)"
+      <ion-content class="bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+        <div class="p-3">
+          <label class="block text-sm font-medium mb-1">Grid</label>
+          <select
+            class="w-full rounded-md border border-[var(--ion-color-medium)] bg-neutral-900 text-white dark:bg-neutral-900 dark:text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            [value]="current()?.id || ''"
+            (change)="selectGrid($any($event.target).value)"
           >
-            <ion-select-option *ngFor="let g of grids()" [value]="g.id"
-              >{{ g.name }} ({{ g.rows }}×{{ g.cols }})</ion-select-option
-            >
-          </ion-select>
-        </ion-item>
-        <div class="grid" *ngIf="current() as g">
+            <option *ngFor="let g of grids()" [value]="g.id">
+              {{ g.name }} ({{ g.rows }}×{{ g.cols }})
+            </option>
+          </select>
+        </div>
+        <div
+          class="grid gap-2 p-3"
+          *ngIf="current() as g"
+          [style.gridTemplateColumns]="'repeat(' + g.cols + ', minmax(0, 1fr))'"
+        >
           <div
             *ngFor="let cell of gridCells(g); let i = index"
-            class="cell"
+            class="border border-[var(--ion-color-medium)] rounded-lg p-2 min-h-[72px] flex flex-col gap-1.5 justify-between bg-[var(--ion-color-step-100,#fff)]"
             (click)="onCellClick(g, i)"
           >
-            <div class="name">{{ cell.name }}</div>
+            <div class="font-medium">{{ cell.name }}</div>
             <ion-badge [color]="cell.badgeColor">{{
               cell.badgeText
             }}</ion-badge>
           </div>
         </div>
+
+        <!-- Seed Select Modal -->
+        <ion-modal [isOpen]="seedModalOpen()" (didDismiss)="closeSeedModal()">
+          <ng-template>
+            <div class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 h-full flex flex-col">
+              <ion-header>
+                <ion-toolbar class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+                  <ion-title>Select Seed</ion-title>
+                  <ion-buttons slot="end">
+                    <ion-button (click)="closeSeedModal()">Close</ion-button>
+                  </ion-buttons>
+                </ion-toolbar>
+              </ion-header>
+              <ion-content class="p-3">
+                <ion-list>
+                  <ion-item *ngFor="let s of seeds()" (click)="chooseSeed(s.id)">
+                    <ion-label>{{ s.name }} — g{{ s.growDays }}<span *ngIf="s.regrowDays">, r{{ s.regrowDays }}</span></ion-label>
+                  </ion-item>
+                  <ion-item *ngIf="!seeds().length">
+                    <ion-label>No seeds yet. Add some on the Seeds tab.</ion-label>
+                  </ion-item>
+                </ion-list>
+              </ion-content>
+            </div>
+          </ng-template>
+        </ion-modal>
       </ion-content>
       <ion-footer>
         <ion-toolbar>
@@ -74,36 +95,18 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
         </ion-toolbar>
       </ion-footer>
   `,
-  styles: [
-    `
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(var(--cols), 1fr);
-        gap: 8px;
-        padding: 12px;
-      }
-      .cell {
-        border: 1px solid var(--ion-color-medium);
-        border-radius: 8px;
-        padding: 8px;
-        min-height: 72px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        justify-content: space-between;
-        background: var(--ion-color-step-100, #fff);
-      }
-      .name {
-        font-weight: 500;
-      }
-    `,
-  ],
+  styles: [],
 })
 export class GridsPage {
   private gridSvc = inject(GridService);
-  private seedSvc = inject(SeedService);
+  seedSvc = inject(SeedService);
   private plantSvc = inject(PlantingService);
   private time = inject(GameTimeService);
+
+  // modal state
+  seedModalOpen = signal(false);
+  modalTarget: { gridId: string; r: number; c: number } | null = null;
+  seeds = computed(() => this.seedSvc.list());
 
   constructor() {
     // hydrate on first page load
@@ -172,19 +175,9 @@ export class GridsPage {
     const now = this.time.gameDate();
     const planting = this.plantSvc.getAtCell(g.id, r, c);
     if (!planting) {
-      const firstSeed = this.seedSvc.list()[0];
-      if (!firstSeed) {
-        alert('No seeds. Add one on Seeds tab.');
-        return;
-      }
-      await this.plantSvc.plant({
-        gridId: g.id,
-        row: r,
-        col: c,
-        seedId: firstSeed.id,
-        plantedOn: now,
-      });
-      return;
+      if (!this.seedSvc.list().length) { alert('No seeds. Add one on Seeds tab.'); return; }
+      this.openSeedModal(g.id, r, c);
+      return; // wait for selection
     }
     const seed = this.seedSvc.getById(planting.seedId);
     if (!seed) return;
@@ -201,5 +194,29 @@ export class GridsPage {
     } else {
       await this.plantSvc.uprootAtCell(g.id, r, c);
     }
+  }
+
+  openSeedModal(gridId: string, r: number, c: number) {
+    this.modalTarget = { gridId, r, c };
+    this.seedModalOpen.set(true);
+  }
+
+  closeSeedModal() {
+    this.seedModalOpen.set(false);
+    this.modalTarget = null;
+  }
+
+  async chooseSeed(seedId: string) {
+    const target = this.modalTarget;
+    if (!target) return;
+    const now = this.time.gameDate();
+    await this.plantSvc.plant({
+      gridId: target.gridId,
+      row: target.r,
+      col: target.c,
+      seedId,
+      plantedOn: now,
+    });
+    this.closeSeedModal();
   }
 }

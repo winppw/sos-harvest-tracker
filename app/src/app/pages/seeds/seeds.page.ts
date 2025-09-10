@@ -11,9 +11,9 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
   imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonLabel, IonInput, IonButton, IonButtons, IonFooter, FooterNavComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-      <ion-header><ion-toolbar><ion-title>Seeds</ion-title></ion-toolbar></ion-header>
-      <ion-content>
-        <form (submit)="add($event)">
+      <ion-header><ion-toolbar class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"><ion-title>Seeds</ion-title></ion-toolbar></ion-header>
+      <ion-content class="p-3 bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+        <form class="space-y-3" (submit)="add($event)">
           <ion-item>
             <ion-input label="Name" labelPlacement="stacked" [(ngModel)]="name" name="name" required></ion-input>
           </ion-item>
@@ -23,9 +23,9 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
           <ion-item>
             <ion-input label="Regrow Days (optional)" labelPlacement="stacked" type="number" [(ngModel)]="regrowDays" name="regrowDays"></ion-input>
           </ion-item>
-          <div style="padding:12px"><ion-button type="submit">Add Seed</ion-button></div>
+          <div class="pt-1"><ion-button type="submit">Add Seed</ion-button></div>
         </form>
-        <ion-list>
+        <ion-list class="mt-3">
           <ion-item *ngFor="let s of seedsSvc.list()">
             <ion-label>{{ s.name }} — g{{s.growDays}}<span *ngIf="s.regrowDays">, r{{s.regrowDays}}</span></ion-label>
             <ion-buttons slot="end"><ion-button color="danger" (click)="remove(s.id)">Delete</ion-button></ion-buttons>

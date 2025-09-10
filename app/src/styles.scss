@@ -1,6 +1,11 @@
 /* Ionic core styles */
 @import "@ionic/angular/css/ionic.bundle.css";
 
+/* Tailwind CSS */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 html, body, app-root, ion-app, ion-router-outlet {
   height: 100%;
 }
@@ -20,3 +25,22 @@ ion-content {
   --ion-safe-area-top: 0px;
   --ion-safe-area-bottom: 0px;
 }
+
+/* Dark theme variables (Tailwind 'dark' class) */
+.dark {
+  color-scheme: dark;
+  /* Ionic background/text */
+  --ion-background-color: #0b0f16; /* near slate-950 */
+  --ion-text-color: #e5e7eb;       /* slate-200 */
+  /* Surface + borders used in app */
+  --ion-color-step-100: #111827;   /* slate-900 */
+  --ion-color-medium: #334155;     /* slate-700 */
+}
+
+/* Ensure root fills and inherits background */
+html, body {
+  background: var(--ion-background-color, #ffffff);
+  color: var(--ion-text-color, #111827);
+}
+
+/* Grid select: color handled via CSS variables on the element */

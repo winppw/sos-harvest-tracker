@@ -7,7 +7,7 @@ import { IonButtons, IonButton, IonIcon, IonLabel } from '@ionic/angular/standal
   standalone: true,
   imports: [RouterLink, IonButtons, IonButton, IonIcon, IonLabel],
   template: `
-    <ion-buttons>
+    <ion-buttons class="w-full flex justify-around">
       <ion-button [routerLink]="['/grids']">
         <ion-icon name="grid-outline"></ion-icon>
         <ion-label>Grids</ion-label>
