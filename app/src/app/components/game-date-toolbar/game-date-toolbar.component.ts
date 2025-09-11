@@ -1,28 +1,20 @@
 import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonIcon, IonModal, IonList, IonItem, IonLabel, IonInput, IonButton } from '@ionic/angular/standalone';
+// Removed Ionic UI imports
 import { GameTimeService } from '../../core/services/game-time.service';
 import { SEASONS } from '../../core/date';
 
 @Component({
   selector: 'app-game-date-toolbar',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonIcon,
-    IonModal,
-    IonList,
-    IonItem,
-    IonLabel,
-    IonInput,
-    IonButton,
-  ],
+  imports: [CommonModule, FormsModule],
   template: `
-    <div class="gd-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+    <div
+      class="gd-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
+    >
       <button class="gd-icon-btn" (click)="prev()" aria-label="Previous day">
-        <ion-icon name="chevron-back-outline"></ion-icon>
+        ‹
       </button>
       <div class="gd-title">
         <span
@@ -36,94 +28,128 @@ import { SEASONS } from '../../core/date';
         >
       </div>
       <button class="gd-icon-btn" (click)="next()" aria-label="Next day">
-        <ion-icon name="chevron-forward-outline"></ion-icon>
+        ›
       </button>
     </div>
 
-    <!-- Small picker modal for direct season/day selection -->
-    <ion-modal [isOpen]="pickerOpen" (didDismiss)="closePicker()">
-      <ng-template>
+    <!-- Native modal implementation -->
+    <div *ngIf="pickerOpen" class="modal-overlay" (click)="closePicker()">
+      <div
+        class="modal-sheet"
+        role="dialog"
+        aria-modal="true"
+        (click)="$event.stopPropagation()"
+      >
         <div
-          class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 h-full flex flex-col"
+          class="gd-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
         >
-          <div class="gd-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
-            <div class="gd-title">Edit Game Date</div>
-            <div class="gd-actions">
-              <button type="button" class="gd-text-btn" (click)="closePicker()">Close</button>
-            </div>
-          </div>
-          <div class="p-4 flex-1">
-            <ion-list>
-              <ion-item>
-                <ion-label>Season</ion-label>
-                <div
-                  class="season-options"
-                  role="radiogroup"
-                  aria-label="Season"
-                  tabindex="0"
-                  (keydown)="onSeasonGroupKey($event)"
-                >
-                  <button
-                    *ngFor="let s of seasons; let i = index"
-                    type="button"
-                    class="season-btn"
-                    [class.active]="pickerSeason === s"
-                    role="radio"
-                    [attr.aria-checked]="pickerSeason === s"
-                    (click)="pickerSeason = s"
-                  >
-                    {{ s }}
-                  </button>
-                </div>
-              </ion-item>
-              <ion-item>
-                <ion-input
-                  type="number"
-                  inputmode="numeric"
-                  min="1"
-                  [max]="maxDay()"
-                  [(ngModel)]="pickerDay"
-                  label="Day"
-                  labelPlacement="stacked"
-                ></ion-input>
-              </ion-item>
-            </ion-list>
-            <div class="mt-4 flex gap-2">
-              <ion-button (click)="applyPicker()">Save</ion-button>
-              <ion-button color="medium" (click)="closePicker()">Cancel</ion-button>
-            </div>
+          <div class="gd-title">Edit Game Date</div>
+          <div class="gd-actions">
+            <button type="button" class="gd-text-btn" (click)="closePicker()">
+              Close
+            </button>
           </div>
         </div>
-      </ng-template>
-    </ion-modal>
+        <div class="p-4">
+          <div class="mb-3">
+            <label class="block text-sm font-medium mb-1">Season</label>
+            <div
+              class="season-options"
+              role="radiogroup"
+              aria-label="Season"
+              tabindex="0"
+              (keydown)="onSeasonGroupKey($event)"
+            >
+              <button
+                *ngFor="let s of seasons; let i = index"
+                type="button"
+                class="season-btn"
+                [class.active]="pickerSeason === s"
+                role="radio"
+                [attr.aria-checked]="pickerSeason === s"
+                (click)="pickerSeason = s"
+              >
+                {{ s }}
+              </button>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="block text-sm font-medium" for="gd-day">Day</label>
+            <input
+              id="gd-day"
+              type="number"
+              class="input"
+              inputmode="numeric"
+              min="1"
+              [max]="maxDay()"
+              [(ngModel)]="pickerDay"
+            />
+          </div>
+          <div class="mt-4 flex gap-2">
+            <button class="btn-primary" (click)="applyPicker()">Save</button>
+            <button class="btn" (click)="closePicker()">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
   `,
   styles: [
     `
       /* Native toolbar styles */
       .gd-toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 200;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        height: 56px; /* iOS toolbar height */
-        padding: 0 8px;
+        min-height: 56px; /* base height */
+        padding-left: 12px;
+        padding-right: 12px;
         border-bottom: 1px solid var(--ion-color-medium);
+        background: var(--ion-background-color);
+        color: var(--ion-text-color);
+        /* Respect top safe area & add optional extra spacing on tablets */
+        padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+        padding-bottom: 8px;
+        /* Subtle blur on supported browsers for a premium feel */
+        -webkit-backdrop-filter: saturate(180%) blur(8px);
+        backdrop-filter: saturate(180%) blur(8px);
       }
       .gd-title {
         flex: 1;
         text-align: center;
         font-weight: 600;
+        font-size: 16.5px;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
-      .gd-actions { display: flex; align-items: center; gap: 4px; }
+      .gd-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
       .gd-icon-btn {
         appearance: none;
         background: transparent;
         border: 0;
         padding: 8px;
-        border-radius: 8px;
+        border-radius: 10px;
         color: #111827;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 22px;
+        line-height: 1;
       }
-      .gd-icon-btn ion-icon { color: inherit; }
-      :host-context(.dark) .gd-icon-btn { color: #f5f5f5; }
+
+      :host-context(.dark) .gd-icon-btn {
+        color: #f5f5f5;
+      }
       .gd-text-btn {
         appearance: none;
         background: transparent;
@@ -134,9 +160,6 @@ import { SEASONS } from '../../core/date';
         font-weight: 500;
       }
       /* Make title parts clickable and accessible */
-      ion-title {
-        display: inline-block;
-      }
       .clickable {
         cursor: pointer;
         text-decoration: none;
@@ -166,6 +189,72 @@ import { SEASONS } from '../../core/date';
       }
       :host-context(.dark) .season-btn {
         background: var(--ion-color-step-150, #111827);
+      }
+
+      /* Tablet/iPad: add more breathing room at top */
+      @media (min-width: 768px) {
+        :host {
+          --app-safe-top-extra: 12px;
+        }
+        .gd-toolbar {
+          min-height: 64px;
+          padding-left: 16px;
+          padding-right: 16px;
+          // padding-top: calc(
+          //   env(safe-area-inset-top, 0px) + var(--app-safe-top-extra) + 6px
+          // );
+          padding-bottom: 12px;
+        }
+        .gd-title {
+          font-size: 19px;
+        }
+        .gd-icon-btn {
+          min-width: 48px;
+          min-height: 48px;
+          font-size: 26px;
+        }
+      }
+
+      /* Modal basics */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        z-index: 1000;
+      }
+      .modal-sheet {
+        width: 100%;
+        max-width: 600px;
+        background: var(--ion-background-color, #fff);
+        color: var(--ion-text-color, #111827);
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
+      }
+      .input {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--ion-color-medium);
+        background: var(--ion-color-step-100, #fff);
+        color: inherit;
+      }
+      .btn,
+      .btn-primary {
+        appearance: none;
+        border-radius: 8px;
+        padding: 8px 12px;
+        border: 1px solid var(--ion-color-medium);
+        background: var(--ion-color-step-100, #fff);
+        color: inherit;
+      }
+      .btn-primary {
+        border-color: var(--ion-color-primary);
+        background: var(--ion-color-primary);
+        color: #fff;
       }
     `,
   ],

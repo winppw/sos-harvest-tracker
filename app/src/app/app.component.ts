@@ -1,6 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { IonApp, IonRouterOutlet as IonRouterOutletCmp } from '@ionic/angular/standalone';
 import { GameTimeService } from './core/services/game-time.service';
 import { GridService } from './core/services/grid.service';
 import { SeedService } from './core/services/seed.service';
@@ -9,7 +8,7 @@ import { PlantingService } from './core/services/planting.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, IonApp, IonRouterOutletCmp],
+  imports: [RouterOutlet],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })

@@ -1,8 +1,7 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { IonContent, IonHeader, IonItem, IonInput, IonList, IonLabel, IonButton, IonButtons, IonFooter, IonBadge } from '@ionic/angular/standalone';
 import { GridService } from '../../core/services/grid.service';
 import { StorageService } from '../../core/storage';
 import { FooterNavComponent } from '../../components/footer-nav/footer-nav.component';
@@ -10,66 +9,69 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
 @Component({
   standalone: true,
   selector: 'app-grids-manage',
-  imports: [CommonModule, FormsModule, RouterLink, IonContent, IonHeader, IonItem, IonInput, IonList, IonLabel, IonButton, IonButtons, IonFooter, IonBadge, FooterNavComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [CommonModule, FormsModule, RouterLink, FooterNavComponent],
+  // No custom elements schemas required
   template: `
-      <ion-header>
+      <header>
         <div class="app-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
           <div class="app-toolbar__title">Manage Grids</div>
           <div class="app-toolbar__actions">
-            <ion-button color="danger" (click)="resetAll()">Reset Data</ion-button>
-            <ion-button [routerLink]="['/grids']">Done</ion-button>
+            <button class="px-3 py-2 rounded-md bg-red-600 text-white" (click)="resetAll()">Reset Data</button>
+            <a class="px-3 py-2 rounded-md border border-[var(--ion-color-medium)]" [routerLink]="['/grids']">Done</a>
           </div>
         </div>
-      </ion-header>
-      <ion-content class="p-3 bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+      </header>
+      <main class="p-3 bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
         <form class="space-y-3" (submit)="create($event)">
-          <ion-item>
-            <ion-input label="Name" labelPlacement="stacked" [(ngModel)]="name" name="name" required></ion-input>
-          </ion-item>
-          <div class="flex gap-3">
-            <ion-item class="flex-1">
-              <ion-input label="Rows" labelPlacement="stacked" type="number" [(ngModel)]="rows" name="rows" required></ion-input>
-            </ion-item>
-            <ion-item class="flex-1">
-              <ion-input label="Cols" labelPlacement="stacked" type="number" [(ngModel)]="cols" name="cols" required></ion-input>
-            </ion-item>
+          <div class="space-y-1">
+            <label class="block text-sm font-medium" for="grid-name">Name</label>
+            <input id="grid-name" class="w-full rounded-md border border-[var(--ion-color-medium)] bg-[var(--ion-color-step-100,#fff)] px-3 py-2" [(ngModel)]="name" name="name" required />
           </div>
-          <div class="pt-1"><ion-button type="submit">Add Grid</ion-button></div>
+          <div class="flex gap-3">
+            <div class="flex-1 space-y-1">
+              <label class="block text-sm font-medium" for="grid-rows">Rows</label>
+              <input id="grid-rows" type="number" class="w-full rounded-md border border-[var(--ion-color-medium)] bg-[var(--ion-color-step-100,#fff)] px-3 py-2" [(ngModel)]="rows" name="rows" required />
+            </div>
+            <div class="flex-1 space-y-1">
+              <label class="block text-sm font-medium" for="grid-cols">Cols</label>
+              <input id="grid-cols" type="number" class="w-full rounded-md border border-[var(--ion-color-medium)] bg-[var(--ion-color-step-100,#fff)] px-3 py-2" [(ngModel)]="cols" name="cols" required />
+            </div>
+          </div>
+          <div class="pt-1"><button class="px-3 py-2 rounded-md bg-[var(--ion-color-primary)] text-white" type="submit">Add Grid</button></div>
         </form>
 
-        <ion-list class="mt-4">
-          <ion-item *ngFor="let g of gridSvc.listSorted()">
-            <ion-label>
-              <div class="font-medium">{{ g.name }} <ion-badge> {{ g.rows }}×{{ g.cols }} </ion-badge></div>
-              <div *ngIf="editId === g.id" class="mt-2 space-y-2">
-                <div class="flex gap-2">
-                  <ion-input label="Name" labelPlacement="stacked" [(ngModel)]="edit.name" name="edit_name"></ion-input>
-                </div>
-                <div class="flex gap-2">
-                  <ion-input class="flex-1" label="Rows" labelPlacement="stacked" type="number" [(ngModel)]="edit.rows" name="edit_rows"></ion-input>
-                  <ion-input class="flex-1" label="Cols" labelPlacement="stacked" type="number" [(ngModel)]="edit.cols" name="edit_cols"></ion-input>
+        <ul class="mt-4 divide-y divide-[var(--ion-color-medium)] rounded-lg overflow-hidden border border-[var(--ion-color-medium)]">
+          <li class="p-3" *ngFor="let g of gridSvc.listSorted()">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex-1">
+                <div class="font-medium">{{ g.name }} <span class="badge badge-medium">{{ g.rows }}×{{ g.cols }}</span></div>
+                <div *ngIf="editId === g.id" class="mt-2 space-y-2">
+                  <div class="flex gap-2">
+                    <input class="flex-1 w-full rounded-md border border-[var(--ion-color-medium)] bg-[var(--ion-color-step-100,#fff)] px-3 py-2" placeholder="Name" [(ngModel)]="edit.name" name="edit_name" />
+                  </div>
+                  <div class="flex gap-2">
+                    <input class="flex-1 w-full rounded-md border border-[var(--ion-color-medium)] bg-[var(--ion-color-step-100,#fff)] px-3 py-2" placeholder="Rows" type="number" [(ngModel)]="edit.rows" name="edit_rows" />
+                    <input class="flex-1 w-full rounded-md border border-[var(--ion-color-medium)] bg-[var(--ion-color-step-100,#fff)] px-3 py-2" placeholder="Cols" type="number" [(ngModel)]="edit.cols" name="edit_cols" />
+                  </div>
                 </div>
               </div>
-            </ion-label>
-            <ion-buttons slot="end">
-              <ion-button color="medium" (click)="setCurrent(g.id)">Set Current</ion-button>
-              <ion-button *ngIf="editId !== g.id" (click)="beginEdit(g.id)">Edit</ion-button>
-              <ion-button *ngIf="editId === g.id" (click)="saveEdit(g.id)">Save</ion-button>
-              <ion-button *ngIf="editId === g.id" color="medium" (click)="cancelEdit()">Cancel</ion-button>
-              <ion-button color="danger" (click)="remove(g.id)">Delete</ion-button>
-            </ion-buttons>
-          </ion-item>
-          <ion-item *ngIf="!gridSvc.list().length">
-            <ion-label>No grids yet. Create one above.</ion-label>
-          </ion-item>
-        </ion-list>
-      </ion-content>
-      <ion-footer>
+              <div class="flex items-center gap-2">
+                <button class="px-3 py-1.5 rounded-md border border-[var(--ion-color-medium)]" (click)="setCurrent(g.id)">Set Current</button>
+                <button *ngIf="editId !== g.id" class="px-3 py-1.5 rounded-md border border-[var(--ion-color-medium)]" (click)="beginEdit(g.id)">Edit</button>
+                <button *ngIf="editId === g.id" class="px-3 py-1.5 rounded-md bg-[var(--ion-color-primary)] text-white" (click)="saveEdit(g.id)">Save</button>
+                <button *ngIf="editId === g.id" class="px-3 py-1.5 rounded-md border border-[var(--ion-color-medium)]" (click)="cancelEdit()">Cancel</button>
+                <button class="px-3 py-1.5 rounded-md bg-red-600 text-white" (click)="remove(g.id)">Delete</button>
+              </div>
+            </div>
+          </li>
+          <li class="p-3" *ngIf="!gridSvc.list().length">No grids yet. Create one above.</li>
+        </ul>
+      </main>
+      <footer>
         <div class="app-toolbar app-toolbar--footer">
           <app-footer-nav />
         </div>
-      </ion-footer>
+      </footer>
   `
 })
 export class GridsManagePage {

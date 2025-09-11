@@ -1,50 +1,56 @@
-/* Ionic core styles */
-@import "@ionic/angular/css/ionic.bundle.css";
+/* Removed Ionic core styles */
 
 /* Tailwind CSS */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html,
-body,
-app-root,
-ion-app,
-ion-router-outlet {
-  height: 100%;
-}
+html, body, app-root { height: 100%; }
 
 /* Ensure page uses full height and content accounts for header/footer */
-ion-header,
-ion-footer {
-  position: relative;
-  z-index: 10; /* keep above content */
-}
+header, footer { position: relative; z-index: 10; }
 
-ion-content {
-  --padding-start: 12px;
-  --padding-end: 12px;
-}
+/* content padding can be handled per-page via utility classes */
 
 /* Shared native toolbar styles used instead of ion-toolbar */
 .app-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 56px;
+  /* Shared height for headers and footer nav */
+  min-height: var(--app-footer-height, 56px);
   padding: 0 8px;
   border-bottom: 1px solid var(--ion-color-medium);
   background: var(--ion-background-color);
   color: var(--ion-text-color);
 }
+/* Respect top safe area for devices with notches (e.g., iPads in PWA) */
+header .app-toolbar {
+  padding-left: 12px;
+  padding-right: 12px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+  padding-bottom: 8px;
+}
 .app-toolbar--footer {
   border-bottom: 0;
   border-top: 1px solid var(--ion-color-medium);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  /* Respect iOS safe area */
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 0px);
 }
 .app-toolbar__title {
   flex: 1;
   text-align: center;
   font-weight: 600;
+  font-size: 16.5px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .app-toolbar__actions {
   display: flex;
@@ -59,13 +65,18 @@ ion-content {
   border-radius: 8px;
   color: inherit;
 }
-.app-icon-btn ion-icon {
-  color: inherit;
-}
+
 
 :root {
   --ion-safe-area-top: 25px;
   --ion-safe-area-bottom: 25px;
+  --app-footer-height: 56px;
+  /* Light theme defaults to keep existing styles working without Ionic */
+  --ion-background-color: #ffffff;
+  --ion-text-color: #111827;
+  --ion-color-step-100: #f9fafb;
+  --ion-color-medium: #d1d5db; /* slate-300 */
+  --ion-color-primary: #6366f1; /* indigo-500 */
 }
 
 /* Dark theme variables (Tailwind 'dark' class) */
@@ -84,6 +95,25 @@ html,
 body {
   background: var(--ion-background-color, #ffffff);
   color: var(--ion-text-color, #111827);
+}
+
+/* Ensure content isn't obscured by fixed footer */
+main {
+  padding-bottom: calc(var(--app-footer-height, 56px) + env(safe-area-inset-bottom, 0px));
+}
+
+/* iPad/tablet layout: add a bit more breathing room at the top */
+@media (min-width: 768px) {
+  :root { --app-safe-top-extra: 12px; }
+  header .app-toolbar {
+    min-height: 64px;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--app-safe-top-extra) + 6px);
+    padding-bottom: 12px;
+  }
+  .app-toolbar__title { font-size: 19px; }
+  main { padding-top: var(--app-safe-top-extra); }
 }
 
 /* Grid select: color handled via CSS variables on the element */
