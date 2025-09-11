@@ -145,7 +145,13 @@ import { SEASONS } from '../../core/date';
         min-height: 44px;
         font-size: 22px;
         line-height: 1;
+        cursor: pointer;
+        transition: background-color 120ms ease, transform 80ms ease, box-shadow 120ms ease;
       }
+      .gd-icon-btn:hover { background: rgba(0,0,0,0.06); }
+      :host-context(.dark) .gd-icon-btn:hover { background: rgba(255,255,255,0.08); }
+      .gd-icon-btn:active { transform: scale(0.96); }
+      .gd-icon-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(99,102,241,0.45); }
 
       :host-context(.dark) .gd-icon-btn {
         color: #f5f5f5;
@@ -222,17 +228,19 @@ import { SEASONS } from '../../core/date';
         background: rgba(0, 0, 0, 0.4);
         display: flex;
         justify-content: center;
-        align-items: flex-end;
+        align-items: center;
         z-index: 1000;
       }
       .modal-sheet {
         width: 100%;
         max-width: 600px;
+        margin: 0 16px;
         background: var(--ion-background-color, #fff);
         color: var(--ion-text-color, #111827);
-        border-top-left-radius: 12px;
-        border-top-right-radius: 12px;
-        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        max-height: 85vh;
+        overflow: auto;
       }
       .input {
         width: 100%;

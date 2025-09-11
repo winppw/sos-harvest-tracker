@@ -46,10 +46,12 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
         class="grid gap-2 p-3"
         *ngIf="current() as g"
         [style.gridTemplateColumns]="'repeat(' + g.cols + ', minmax(0, 1fr))'"
+        [attr.data-game-date]="time.gameDate().season + '-' + time.gameDate().day"
       >
         <div
           *ngFor="let cell of gridCells(g); let i = index"
-          class="border border-[var(--ion-color-medium)] rounded-lg p-2 min-h-[72px] flex flex-col gap-1.5 justify-between bg-[var(--ion-color-step-100,#fff)]"
+          class="border rounded-lg p-2 min-h-[72px] flex flex-col gap-1.5 justify-between"
+          [ngClass]="['cell', cell.cellClass]"
           (click)="onCellClick(g, i)"
         >
           <div class="font-medium">{{ cell.name }}</div>
@@ -98,8 +100,17 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
       .badge-tertiary { background: #ede9fe; color: #5b21b6; border-color: #8b5cf6; }
       .badge-medium { background: #e5e7eb; color: #374151; border-color: #9ca3af; }
 
-      .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: flex-end; z-index: 1000; }
-      .modal-sheet { width: 100%; max-width: 600px; background: var(--ion-background-color,#fff); color: var(--ion-text-color,#111827); border-top-left-radius: 12px; border-top-right-radius: 12px; box-shadow: 0 -10px 30px rgba(0,0,0,0.2); }
+      /* Cell coloring by status and regrow */
+      .cell { background: var(--ion-color-step-100,#fff); border-color: var(--ion-color-medium); }
+      .cell-empty { background: var(--ion-color-step-100,#fff); border-color: var(--ion-color-medium); color: inherit; }
+      .cell-growing { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
+      .cell-harvestable { background: #ecfdf5; border-color: #22c55e; color: #065f46; }
+      .cell-regrowing { background: #f5f3ff; border-color: #8b5cf6; color: #5b21b6; }
+      .cell-growing-regrow { background: #eef2ff; border-color: #6366f1; color: #3730a3; }
+      .cell-harvestable-regrow { background: #f0fdfa; border-color: #14b8a6; color: #0f766e; }
+
+      .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+      .modal-sheet { width: 100%; max-width: 600px; margin: 0 16px; background: var(--ion-background-color,#fff); color: var(--ion-text-color,#111827); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-height: 85vh; overflow: auto; }
     `,
   ],
 })
@@ -107,7 +118,7 @@ export class GridsPage {
   private gridSvc = inject(GridService);
   seedSvc = inject(SeedService);
   private plantSvc = inject(PlantingService);
-  private time = inject(GameTimeService);
+  time = inject(GameTimeService);
 
   // modal state
   seedModalOpen = signal(false);
@@ -133,7 +144,7 @@ export class GridsPage {
   gridCells(g: PlotGrid) {
     const now = this.time.gameDate();
     const dps = this.time.daysPerSeason();
-    const cells: { name: string; badgeText: string; badgeColor: string }[] = [];
+    const cells: { name: string; badgeText: string; badgeColor: string; cellClass: string }[] = [];
     for (let r = 0; r < g.rows; r++) {
       for (let c = 0; c < g.cols; c++) {
         const p = this.plantSvc.getAtCell(g.id, r, c);
@@ -147,23 +158,28 @@ export class GridsPage {
           seedById: (id) => this.seedSvc.getById(id)!,
         });
         const name = seed?.name ?? 'Empty';
+        const isRegrow = !!(seed?.regrowDays && seed.regrowDays > 0);
         let badgeText = 'Empty',
-          badgeColor = 'medium';
+          badgeColor = 'medium',
+          cellClass = 'cell-empty';
         switch (st.kind) {
           case 'Growing':
             badgeText = `D-${st.etaDays}`;
             badgeColor = 'warning';
+            cellClass = isRegrow ? 'cell-growing-regrow' : 'cell-growing';
             break;
           case 'Harvestable':
             badgeText = 'Harvestable';
             badgeColor = 'success';
+            cellClass = isRegrow ? 'cell-harvestable-regrow' : 'cell-harvestable';
             break;
           case 'Regrowing':
             badgeText = `R-${st.etaDays}`;
             badgeColor = 'tertiary';
+            cellClass = 'cell-regrowing';
             break;
         }
-        cells.push({ name, badgeText, badgeColor });
+        cells.push({ name, badgeText, badgeColor, cellClass });
       }
     }
     // set columns for CSS
@@ -199,9 +215,11 @@ export class GridsPage {
       seedById: (id) => this.seedSvc.getById(id)!,
     });
     if (st.kind === 'Harvestable') {
+      const hadHarvestBefore = !!planting.lastHarvestOn;
       await this.plantSvc.harvest(planting.id, now);
-      // If seed does not regrow, remove the plant after harvest
-      if (!seed.regrowDays || seed.regrowDays <= 0) {
+      // Regrow flow: grow -> harvest -> regrow -> harvest -> end
+      // Uproot after harvest if: non-regrow seed OR this was the second harvest
+      if (!seed.regrowDays || seed.regrowDays <= 0 || hadHarvestBefore) {
         await this.plantSvc.uprootAtCell(g.id, r, c);
       }
     } else {
