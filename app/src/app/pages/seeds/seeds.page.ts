@@ -1,46 +1,47 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonList, IonItem, IonLabel, IonInput, IonButton, IonButtons, IonFooter } from '@ionic/angular/standalone';
 import { SeedService } from '../../core/services/seed.service';
 import { FooterNavComponent } from '../../components/footer-nav/footer-nav.component';
 
 @Component({
   standalone: true,
   selector: 'app-seeds',
-  imports: [CommonModule, FormsModule, IonContent, IonHeader, IonList, IonItem, IonLabel, IonInput, IonButton, IonButtons, IonFooter, FooterNavComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [CommonModule, FormsModule, FooterNavComponent],
   template: `
-      <ion-header>
+      <header>
         <div class="app-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
           <div class="app-toolbar__title">Seeds</div>
         </div>
-      </ion-header>
-      <ion-content class="p-3 bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+      </header>
+      <main class="p-3 bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
         <form class="space-y-3" (submit)="add($event)">
-          <ion-item>
-            <ion-input label="Name" labelPlacement="stacked" [(ngModel)]="name" name="name" required></ion-input>
-          </ion-item>
-          <ion-item>
-            <ion-input label="Grow Days" labelPlacement="stacked" type="number" [(ngModel)]="growDays" name="growDays" required></ion-input>
-          </ion-item>
-          <ion-item>
-            <ion-input label="Regrow Days (optional)" labelPlacement="stacked" type="number" [(ngModel)]="regrowDays" name="regrowDays"></ion-input>
-          </ion-item>
-          <div class="pt-1"><ion-button type="submit">Add Seed</ion-button></div>
+          <div class="space-y-1">
+            <label class="block text-sm font-medium" for="seed-name">Name</label>
+            <input id="seed-name" class="w-full rounded-md border border-[var(--ion-color-medium)] bg-[var(--ion-color-step-100,#fff)] px-3 py-2" [(ngModel)]="name" name="name" required />
+          </div>
+          <div class="space-y-1">
+            <label class="block text-sm font-medium" for="seed-grow">Grow Days</label>
+            <input id="seed-grow" type="number" class="w-full rounded-md border border-[var(--ion-color-medium)] bg-[var(--ion-color-step-100,#fff)] px-3 py-2" [(ngModel)]="growDays" name="growDays" required />
+          </div>
+          <div class="space-y-1">
+            <label class="block text-sm font-medium" for="seed-regrow">Regrow Days (optional)</label>
+            <input id="seed-regrow" type="number" class="w-full rounded-md border border-[var(--ion-color-medium)] bg-[var(--ion-color-step-100,#fff)] px-3 py-2" [(ngModel)]="regrowDays" name="regrowDays" />
+          </div>
+          <div class="pt-1"><button type="submit" class="px-3 py-2 rounded-md bg-[var(--ion-color-primary)] text-white">Add Seed</button></div>
         </form>
-        <ion-list class="mt-3">
-          <ion-item *ngFor="let s of seedsSvc.list()">
-            <ion-label>{{ s.name }} — g{{s.growDays}}<span *ngIf="s.regrowDays">, r{{s.regrowDays}}</span></ion-label>
-            <ion-buttons slot="end"><ion-button color="danger" (click)="remove(s.id)">Delete</ion-button></ion-buttons>
-          </ion-item>
-        </ion-list>
-      </ion-content>
-      <ion-footer>
+        <ul class="mt-3 divide-y divide-[var(--ion-color-medium)] rounded-lg overflow-hidden border border-[var(--ion-color-medium)]">
+          <li class="flex items-center justify-between p-3" *ngFor="let s of seedsSvc.list()">
+            <span>{{ s.name }} — g{{s.growDays}}<span *ngIf="s.regrowDays">, r{{s.regrowDays}}</span></span>
+            <button class="px-3 py-1.5 rounded-md bg-red-600 text-white" (click)="remove(s.id)">Delete</button>
+          </li>
+        </ul>
+      </main>
+      <footer>
         <div class="app-toolbar app-toolbar--footer">
           <app-footer-nav />
         </div>
-      </ion-footer>
+      </footer>
   `
 })
 export class SeedsPage {

@@ -1,6 +1,5 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IonContent, IonHeader, IonList, IonItem, IonLabel, IonFooter } from '@ionic/angular/standalone';
 import { GridService } from '../../core/services/grid.service';
 import { SeedService } from '../../core/services/seed.service';
 import { PlantingService } from '../../core/services/planting.service';
@@ -11,47 +10,31 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
 @Component({
   standalone: true,
   selector: 'app-summary',
-  imports: [CommonModule, IonContent, IonHeader, IonList, IonItem, IonLabel, IonFooter, FooterNavComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [CommonModule, FooterNavComponent],
   template: `
-      <ion-header>
+      <header>
         <div class="app-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
           <div class="app-toolbar__title">Summary</div>
         </div>
-      </ion-header>
-      <ion-content *ngIf="gridSvc.current() as g" class="p-3 bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
-        <ion-list>
-          <ion-item>
-            <ion-label>Grid</ion-label>
-            <div slot="end">{{ g.name }} ({{g.rows}}×{{g.cols}})</div>
-          </ion-item>
-          <ion-item>
-            <ion-label>Empty</ion-label>
-            <div slot="end">{{ summary().empty }}</div>
-          </ion-item>
-          <ion-item>
-            <ion-label>Growing</ion-label>
-            <div slot="end">{{ summary().growing }}</div>
-          </ion-item>
-          <ion-item>
-            <ion-label>Harvestable</ion-label>
-            <div slot="end">{{ summary().harvestable }}</div>
-          </ion-item>
-          <ion-item>
-            <ion-label>Regrowing</ion-label>
-            <div slot="end">{{ summary().regrowing }}</div>
-          </ion-item>
-          <ion-item>
-            <ion-label>Capacity</ion-label>
-            <div slot="end">{{ capacity() }}</div>
-          </ion-item>
-        </ion-list>
-      </ion-content>
-      <ion-footer>
+      </header>
+      <main *ngIf="gridSvc.current() as g" class="p-3 bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+        <ul class="divide-y divide-[var(--ion-color-medium)] rounded-lg overflow-hidden border border-[var(--ion-color-medium)]">
+          <li class="flex items-center justify-between p-3">
+            <span class="font-medium">Grid</span>
+            <span>{{ g.name }} ({{g.rows}}×{{g.cols}})</span>
+          </li>
+          <li class="flex items-center justify-between p-3"><span class="font-medium">Empty</span><span>{{ summary().empty }}</span></li>
+          <li class="flex items-center justify-between p-3"><span class="font-medium">Growing</span><span>{{ summary().growing }}</span></li>
+          <li class="flex items-center justify-between p-3"><span class="font-medium">Harvestable</span><span>{{ summary().harvestable }}</span></li>
+          <li class="flex items-center justify-between p-3"><span class="font-medium">Regrowing</span><span>{{ summary().regrowing }}</span></li>
+          <li class="flex items-center justify-between p-3"><span class="font-medium">Capacity</span><span>{{ capacity() }}</span></li>
+        </ul>
+      </main>
+      <footer>
         <div class="app-toolbar app-toolbar--footer">
           <app-footer-nav />
         </div>
-      </ion-footer>
+      </footer>
   `
 })
 export class SummaryPage {

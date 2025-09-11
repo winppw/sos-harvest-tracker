@@ -1,26 +1,31 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonButtons, IonButton, IonIcon, IonLabel } from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-footer-nav',
   standalone: true,
-  imports: [RouterLink, IonButtons, IonButton, IonIcon, IonLabel],
+  imports: [RouterLink],
   template: `
-    <ion-buttons class="w-full flex justify-around">
-      <ion-button [routerLink]="['/grids']">
-        <ion-icon name="grid-outline"></ion-icon>
-        <ion-label>Grids</ion-label>
-      </ion-button>
-      <ion-button [routerLink]="['/seeds']">
-        <ion-icon name="leaf-outline"></ion-icon>
-        <ion-label>Seeds</ion-label>
-      </ion-button>
-      <ion-button [routerLink]="['/summary']">
-        <ion-icon name="stats-chart-outline"></ion-icon>
-        <ion-label>Summary</ion-label>
-      </ion-button>
-    </ion-buttons>
-  `
+    <nav class="w-full flex justify-around gap-2">
+      <a class="nav-btn" [routerLink]="['/grids']">Grids</a>
+      <a class="nav-btn" [routerLink]="['/seeds']">Seeds</a>
+      <a class="nav-btn" [routerLink]="['/summary']">Summary</a>
+    </nav>
+  `,
+  styles: [
+    `
+      .nav-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        color: inherit;
+        text-decoration: none;
+      }
+      .nav-btn:hover { background: rgba(0,0,0,0.05); }
+      :host-context(.dark) .nav-btn:hover { background: rgba(255,255,255,0.06); }
+    `,
+  ]
 })
 export class FooterNavComponent {}

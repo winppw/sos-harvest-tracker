@@ -1,23 +1,7 @@
-import {
-  Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  inject,
-  signal,
-  computed,
-} from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import {
-  IonContent,
-  IonBadge,
-  IonFooter,
-  IonHeader,
-  IonModal,
-  IonList,
-  IonItem,
-  IonLabel,
-  IonButton,
-} from '@ionic/angular/standalone';
+// Removed Ionic UI imports
 import { GameDateToolbarComponent } from '../../components/game-date-toolbar/game-date-toolbar.component';
 import { GridService } from '../../core/services/grid.service';
 import { SeedService } from '../../core/services/seed.service';
@@ -32,23 +16,15 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
   imports: [
     CommonModule,
     RouterLink,
-    IonContent,
-    IonFooter,
-    IonBadge,
-    IonModal,
-    IonList,
-    IonItem,
-    IonLabel,
-    IonButton,
     GameDateToolbarComponent,
     FooterNavComponent,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  // No custom elements used
   template: `
-    <ion-header>
+    <header>
       <app-game-date-toolbar />
-    </ion-header>
-    <ion-content
+    </header>
+    <main
       class="bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100"
     >
       <div class="p-3">
@@ -63,9 +39,7 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
           </option>
         </select>
         <div class="mt-2">
-          <ion-button size="small" [routerLink]="['/grids-manage']"
-            >Manage Grids</ion-button
-          >
+          <a class="px-3 py-2 rounded-md bg-[var(--ion-color-primary)] text-white inline-block text-sm" [routerLink]="['/grids-manage']">Manage Grids</a>
         </div>
       </div>
       <div
@@ -79,52 +53,55 @@ import { FooterNavComponent } from '../../components/footer-nav/footer-nav.compo
           (click)="onCellClick(g, i)"
         >
           <div class="font-medium">{{ cell.name }}</div>
-          <ion-badge [color]="cell.badgeColor">{{ cell.badgeText }}</ion-badge>
+          <span class="badge" [ngClass]="badgeClass(cell.badgeColor)">{{ cell.badgeText }}</span>
         </div>
       </div>
 
       <!-- Seed Select Modal -->
-      <ion-modal [isOpen]="seedModalOpen()" (didDismiss)="closeSeedModal()">
-        <ng-template>
-          <div
-            class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 h-full flex flex-col"
-          >
-            <ion-header>
-              <div class="app-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
-                <div class="app-toolbar__title">Select Seed</div>
-                <div class="app-toolbar__actions">
-                  <ion-button (click)="closeSeedModal()">Close</ion-button>
-                </div>
-              </div>
-            </ion-header>
-            <ion-content class="p-3">
-              <ion-list>
-                <ion-item *ngFor="let s of seeds()" (click)="chooseSeed(s.id)">
-                  <ion-label
-                    >{{ s.name }} — g{{ s.growDays
-                    }}<span *ngIf="s.regrowDays"
-                      >, r{{ s.regrowDays }}</span
-                    ></ion-label
-                  >
-                </ion-item>
-                <ion-item *ngIf="!seeds().length">
-                  <ion-label
-                    >No seeds yet. Add some on the Seeds tab.</ion-label
-                  >
-                </ion-item>
-              </ion-list>
-            </ion-content>
+      <div *ngIf="seedModalOpen()" class="modal-overlay" (click)="closeSeedModal()">
+        <div class="modal-sheet" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+          <div class="app-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+            <div class="app-toolbar__title">Select Seed</div>
+            <div class="app-toolbar__actions">
+              <button class="px-3 py-2 rounded-md border border-[var(--ion-color-medium)]" (click)="closeSeedModal()">Close</button>
+            </div>
           </div>
-        </ng-template>
-      </ion-modal>
-    </ion-content>
-    <ion-footer>
+          <div class="p-3">
+            <ul class="divide-y divide-[var(--ion-color-medium)] rounded-lg overflow-hidden border border-[var(--ion-color-medium)]">
+              <li class="p-3 cursor-pointer" *ngFor="let s of seeds()" (click)="chooseSeed(s.id)">
+                {{ s.name }} — g{{ s.growDays }}<span *ngIf="s.regrowDays">, r{{ s.regrowDays }}</span>
+              </li>
+              <li class="p-3" *ngIf="!seeds().length">No seeds yet. Add some on the Seeds tab.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer>
       <div class="app-toolbar app-toolbar--footer">
         <app-footer-nav />
       </div>
-    </ion-footer>
+    </footer>
   `,
-  styles: [],
+  styles: [
+    `
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 9999px;
+        font-size: 12px;
+        border: 1px solid transparent;
+        width: fit-content;
+      }
+      .badge-warning { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+      .badge-success { background: #dcfce7; color: #065f46; border-color: #22c55e; }
+      .badge-tertiary { background: #ede9fe; color: #5b21b6; border-color: #8b5cf6; }
+      .badge-medium { background: #e5e7eb; color: #374151; border-color: #9ca3af; }
+
+      .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: flex-end; z-index: 1000; }
+      .modal-sheet { width: 100%; max-width: 600px; background: var(--ion-background-color,#fff); color: var(--ion-text-color,#111827); border-top-left-radius: 12px; border-top-right-radius: 12px; box-shadow: 0 -10px 30px rgba(0,0,0,0.2); }
+    `,
+  ],
 })
 export class GridsPage {
   private gridSvc = inject(GridService);
@@ -254,5 +231,14 @@ export class GridsPage {
       plantedOn: now,
     });
     this.closeSeedModal();
+  }
+
+  badgeClass(color: string) {
+    switch (color) {
+      case 'warning': return 'badge-warning';
+      case 'success': return 'badge-success';
+      case 'tertiary': return 'badge-tertiary';
+      default: return 'badge-medium';
+    }
   }
 }
