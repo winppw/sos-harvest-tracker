@@ -8,13 +8,14 @@ import { SEASONS } from '../../core/date';
 @Component({
   selector: 'app-game-date-toolbar',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-  ],
+  imports: [CommonModule, FormsModule],
   template: `
-    <div class="gd-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
-      <button class="gd-icon-btn" (click)="prev()" aria-label="Previous day">‹</button>
+    <div
+      class="gd-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
+    >
+      <button class="gd-icon-btn" (click)="prev()" aria-label="Previous day">
+        ‹
+      </button>
       <div class="gd-title">
         <span
           class="clickable"
@@ -26,16 +27,27 @@ import { SEASONS } from '../../core/date';
           >{{ season() }} {{ dayText() }}</span
         >
       </div>
-      <button class="gd-icon-btn" (click)="next()" aria-label="Next day">›</button>
+      <button class="gd-icon-btn" (click)="next()" aria-label="Next day">
+        ›
+      </button>
     </div>
 
     <!-- Native modal implementation -->
     <div *ngIf="pickerOpen" class="modal-overlay" (click)="closePicker()">
-      <div class="modal-sheet" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-        <div class="gd-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+      <div
+        class="modal-sheet"
+        role="dialog"
+        aria-modal="true"
+        (click)="$event.stopPropagation()"
+      >
+        <div
+          class="gd-toolbar bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
+        >
           <div class="gd-title">Edit Game Date</div>
           <div class="gd-actions">
-            <button type="button" class="gd-text-btn" (click)="closePicker()">Close</button>
+            <button type="button" class="gd-text-btn" (click)="closePicker()">
+              Close
+            </button>
           </div>
         </div>
         <div class="p-4">
@@ -63,7 +75,10 @@ import { SEASONS } from '../../core/date';
           </div>
           <div class="mb-3">
             <label class="block text-sm font-medium" for="gd-day">Day</label>
-            <input id="gd-day" type="number" class="input"
+            <input
+              id="gd-day"
+              type="number"
+              class="input"
               inputmode="numeric"
               min="1"
               [max]="maxDay()"
@@ -82,29 +97,59 @@ import { SEASONS } from '../../core/date';
     `
       /* Native toolbar styles */
       .gd-toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 200;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        height: 56px; /* iOS toolbar height */
-        padding: 0 8px;
+        min-height: 56px; /* base height */
+        padding-left: 12px;
+        padding-right: 12px;
         border-bottom: 1px solid var(--ion-color-medium);
+        background: var(--ion-background-color);
+        color: var(--ion-text-color);
+        /* Respect top safe area & add optional extra spacing on tablets */
+        padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+        padding-bottom: 8px;
+        /* Subtle blur on supported browsers for a premium feel */
+        -webkit-backdrop-filter: saturate(180%) blur(8px);
+        backdrop-filter: saturate(180%) blur(8px);
       }
       .gd-title {
         flex: 1;
         text-align: center;
         font-weight: 600;
+        font-size: 16.5px;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
-      .gd-actions { display: flex; align-items: center; gap: 4px; }
+      .gd-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
       .gd-icon-btn {
         appearance: none;
         background: transparent;
         border: 0;
         padding: 8px;
-        border-radius: 8px;
+        border-radius: 10px;
         color: #111827;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 22px;
+        line-height: 1;
       }
-      
-      :host-context(.dark) .gd-icon-btn { color: #f5f5f5; }
+
+      :host-context(.dark) .gd-icon-btn {
+        color: #f5f5f5;
+      }
       .gd-text-btn {
         appearance: none;
         background: transparent;
@@ -142,13 +187,39 @@ import { SEASONS } from '../../core/date';
         color: #fff;
         border-color: var(--ion-color-primary);
       }
-      :host-context(.dark) .season-btn { background: var(--ion-color-step-150, #111827); }
+      :host-context(.dark) .season-btn {
+        background: var(--ion-color-step-150, #111827);
+      }
+
+      /* Tablet/iPad: add more breathing room at top */
+      @media (min-width: 768px) {
+        :host {
+          --app-safe-top-extra: 12px;
+        }
+        .gd-toolbar {
+          min-height: 64px;
+          padding-left: 16px;
+          padding-right: 16px;
+          // padding-top: calc(
+          //   env(safe-area-inset-top, 0px) + var(--app-safe-top-extra) + 6px
+          // );
+          padding-bottom: 12px;
+        }
+        .gd-title {
+          font-size: 19px;
+        }
+        .gd-icon-btn {
+          min-width: 48px;
+          min-height: 48px;
+          font-size: 26px;
+        }
+      }
 
       /* Modal basics */
       .modal-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(0,0,0,0.4);
+        background: rgba(0, 0, 0, 0.4);
         display: flex;
         justify-content: center;
         align-items: flex-end;
@@ -161,7 +232,7 @@ import { SEASONS } from '../../core/date';
         color: var(--ion-text-color, #111827);
         border-top-left-radius: 12px;
         border-top-right-radius: 12px;
-        box-shadow: 0 -10px 30px rgba(0,0,0,0.2);
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
       }
       .input {
         width: 100%;
